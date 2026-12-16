@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.*;
+import org.openrewrite.java.search.FindAnnotations;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.*;
@@ -30,7 +31,6 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import static java.util.Collections.emptyList;
 
@@ -283,15 +283,8 @@ public class TypeAnnotationParameter extends Recipe {
             }
 
             private boolean containsTypeDefWithNonLiteralName(J.Annotation typeDefs) {
-                return new JavaIsoVisitor<AtomicBoolean>() {
-                    @Override
-                    public J.Annotation visitAnnotation(J.Annotation nested, AtomicBoolean found) {
-                        if (FQN_TYPEDEF_ANNOTATION.matches(nested) && hasNonLiteralName(nested)) {
-                            found.set(true);
-                        }
-                        return super.visitAnnotation(nested, found);
-                    }
-                }.reduce(typeDefs, new AtomicBoolean()).get();
+                return FindAnnotations.find(typeDefs, "@" + ORG_HIBERNATE_ANNOTATIONS_TYPEDEF).stream()
+                        .anyMatch(this::hasNonLiteralName);
             }
 
             private void removeTypeDefAnnotations(J.Annotation typeDefAnnotation) {
