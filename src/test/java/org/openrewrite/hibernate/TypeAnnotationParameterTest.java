@@ -15,6 +15,7 @@
  */
 package org.openrewrite.hibernate;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -373,6 +374,47 @@ class TypeAnnotationParameterTest implements RewriteTest {
         );
     }
 
+    @Test
+    void typeDefsKeepOnlyDefinitionsWithConstantNames() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.hibernate.annotations.Type;
+              import org.hibernate.annotations.TypeDef;
+              import org.hibernate.annotations.TypeDefs;
+
+              @TypeDefs({
+                  @TypeDef(name = "stringy", typeClass = String.class),
+                  @TypeDef(name = MyEntity.NUMBERY, typeClass = Integer.class)
+              })
+              class MyEntity {
+                  static final String NUMBERY = "numbery";
+                  @Type(type = "stringy")
+                  Object a;
+                  @Type(type = NUMBERY)
+                  Object b;
+              }
+              """,
+            """
+              import org.hibernate.annotations.Type;
+              import org.hibernate.annotations.TypeDef;
+              import org.hibernate.annotations.TypeDefs;
+
+              @TypeDefs({
+                  @TypeDef(name = MyEntity.NUMBERY, typeClass = Integer.class)
+              })
+              class MyEntity {
+                  static final String NUMBERY = "numbery";
+                  @Type(String.class)
+                  Object a;
+                  @Type(type = NUMBERY)
+                  Object b;
+              }
+              """
+          )
+        );
+    }
 
     @CsvSource({
       "uuid-char, CHAR, java.util.UUID",
@@ -464,20 +506,6 @@ class TypeAnnotationParameterTest implements RewriteTest {
     }
 
     @Test
-    void basicTypeParametersArePreserved() {
-        rewriteRun(java(
-          """
-          import org.hibernate.annotations.Parameter;
-          import org.hibernate.annotations.Type;
-
-          class Example {
-              @Type(type = "uuid-char", parameters = @Parameter(name = "custom", value = "true"))
-              java.util.UUID value;
-          }
-          """));
-    }
-
-    @Test
     void emptyBasicTypeParameters() {
         rewriteRun(java(
           """
@@ -497,26 +525,6 @@ class TypeAnnotationParameterTest implements RewriteTest {
               java.util.UUID value;
           }
           """));
-    }
-
-    @Test
-    void explicitJdbcMappingIsPreserved() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "hibernate-core-5+", "hibernate-core-6+")),
-          java(
-            """
-            import org.hibernate.annotations.JdbcTypeCode;
-            import org.hibernate.annotations.Type;
-
-            class Example {
-                @JdbcTypeCode(java.sql.Types.VARCHAR)
-                @Type(type = "uuid-char")
-                java.util.UUID value;
-            }
-            """
-          )
-        );
     }
 
     @Test
@@ -778,4 +786,61 @@ class TypeAnnotationParameterTest implements RewriteTest {
           """.formatted(signature)));
     }
 
+    @Nested
+    class NoChange {
+
+        @Test
+        void typeDefNameFromConstantIsKept() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.hibernate.annotations.Type;
+                  import org.hibernate.annotations.TypeDef;
+
+                  @TypeDef(name = MyEntity.STRINGY, typeClass = String.class)
+                  class MyEntity {
+                      static final String STRINGY = "stringy";
+                      @Type(type = STRINGY)
+                      Object a;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void basicTypeParametersArePreserved() {
+            rewriteRun(java(
+              """
+              import org.hibernate.annotations.Parameter;
+              import org.hibernate.annotations.Type;
+
+              class Example {
+                  @Type(type = "uuid-char", parameters = @Parameter(name = "custom", value = "true"))
+                  java.util.UUID value;
+              }
+              """));
+        }
+
+        @Test
+        void explicitJdbcMappingIsPreserved() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                "hibernate-core-5+", "hibernate-core-6+")),
+              java(
+                """
+                import org.hibernate.annotations.JdbcTypeCode;
+                import org.hibernate.annotations.Type;
+
+                class Example {
+                    @JdbcTypeCode(java.sql.Types.VARCHAR)
+                    @Type(type = "uuid-char")
+                    java.util.UUID value;
+                }
+                """
+              )
+            );
+        }
+    }
 }

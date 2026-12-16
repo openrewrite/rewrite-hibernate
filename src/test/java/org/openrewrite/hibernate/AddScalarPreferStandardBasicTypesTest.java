@@ -70,6 +70,40 @@ class AddScalarPreferStandardBasicTypesTest implements RewriteTest {
     }
 
     @Test
+    void columnNameFromConstant() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.hibernate.Session;
+              import org.hibernate.type.StringType;
+
+              class MyRepository {
+                  static final String NAME = "name";
+                  void callAddScalar(Session session) {
+                      session.createNativeQuery("select * from foo")
+                          .addScalar(NAME, new StringType())
+                          .list();
+                  }
+              }
+              """,
+            """
+              import org.hibernate.Session;
+              import org.hibernate.type.StandardBasicTypes;
+
+              class MyRepository {
+                  static final String NAME = "name";
+                  void callAddScalar(Session session) {
+                      session.createNativeQuery("select * from foo")
+                          .addScalar(NAME, StandardBasicTypes.STRING)
+                          .list();
+                  }
+              }
+              """
+          ));
+    }
+
+    @Test
     void addScalarPreferStandardBasicTypes() {
         rewriteRun(
           //language=java
