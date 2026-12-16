@@ -118,7 +118,7 @@ public class AddScalarPreferStandardBasicTypes extends Recipe {
                 if (standardBasicTypesConstant.isPresent()) {
                     maybeRemoveImport(secondArgType.toString());
                     maybeAddImport(STANDARD_BASIC_TYPES_FQN);
-                    return JavaTemplate.builder("#{}, StandardBasicTypes.#{}")
+                    return JavaTemplate.builder("#{any(java.lang.String)}, StandardBasicTypes.#{}")
                             .imports(STANDARD_BASIC_TYPES_FQN)
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "hibernate-core-6.+"))
                             .build()
