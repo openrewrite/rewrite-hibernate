@@ -30,6 +30,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static java.util.Collections.emptyList;
 
@@ -65,19 +66,24 @@ public class TypeAnnotationParameter extends Recipe {
             public J.@Nullable Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
                 J.Annotation a = super.visitAnnotation(annotation, ctx);
                 if (FQN_TYPEDEF_ANNOTATION.matches(a)) {
+                    if (hasNonLiteralName(a)) {
+                        return a;
+                    }
                     Expression name = getAttributeValue(annotation, "name");
                     if (name instanceof J.Literal) {
                         String alias = (String) ((J.Literal) name).getValue();
                         Expression typeClass = getAttributeValue(annotation, "typeClass");
                         getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, alias, typeClass);
                     }
-                    // Always remove @TypeDef
                     maybeRemoveImport(ORG_HIBERNATE_ANNOTATIONS_TYPEDEF);
                     removeTypeDefAnnotations(a);
                     return a;
                 }
 
                 if (FQN_TYPEDEFS_ANNOTATION.matches(a)) {
+                    if (containsTypeDefWithNonLiteralName(a)) {
+                        return a;
+                    }
                     maybeRemoveImport(ORG_HIBERNATE_ANNOTATIONS_TYPEDEFS);
                     removeTypeDefAnnotations(a);
                     return a;
@@ -269,6 +275,23 @@ public class TypeAnnotationParameter extends Recipe {
                         JLeftPadded.build(new J.Identifier(Tree.randomId(), Space.EMPTY, Markers.EMPTY, emptyList(), "class", null, null)),
                         JavaType.buildType("java.lang.Class")
                 );
+            }
+
+            private boolean hasNonLiteralName(J.Annotation typeDef) {
+                Expression name = getAttributeValue(typeDef, "name");
+                return name != null && !(name instanceof J.Literal);
+            }
+
+            private boolean containsTypeDefWithNonLiteralName(J.Annotation typeDefs) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Annotation visitAnnotation(J.Annotation nested, AtomicBoolean found) {
+                        if (FQN_TYPEDEF_ANNOTATION.matches(nested) && hasNonLiteralName(nested)) {
+                            found.set(true);
+                        }
+                        return super.visitAnnotation(nested, found);
+                    }
+                }.reduce(typeDefs, new AtomicBoolean()).get();
             }
 
             private void removeTypeDefAnnotations(J.Annotation typeDefAnnotation) {
