@@ -69,10 +69,10 @@ public class TypeAnnotationParameter extends Recipe {
                     if (hasNonLiteralName(a)) {
                         return a;
                     }
-                    Expression name = getAttributeValue(annotation, "name");
+                    Expression name = getAttributeValue(a, "name");
                     if (name instanceof J.Literal) {
                         String alias = (String) ((J.Literal) name).getValue();
-                        Expression typeClass = getAttributeValue(annotation, "typeClass");
+                        Expression typeClass = getAttributeValue(a, "typeClass");
                         getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, alias, typeClass);
                     }
                     maybeRemoveImport(ORG_HIBERNATE_ANNOTATIONS_TYPEDEF);
