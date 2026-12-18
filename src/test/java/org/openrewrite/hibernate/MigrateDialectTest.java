@@ -146,4 +146,15 @@ class MigrateDialectTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void replacesDerbyTenSevenDialectInProperties() {
+        rewriteRun(
+          properties(
+            "spring.jpa.database-platform=org.hibernate.dialect.DerbyTenSevenDialect\n",
+            "spring.jpa.database-platform=org.hibernate.dialect.DerbyDialect\n",
+            s -> s.path("src/main/resources/application.properties")
+          )
+        );
+    }
 }
