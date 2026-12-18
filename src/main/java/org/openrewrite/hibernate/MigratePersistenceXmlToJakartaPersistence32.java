@@ -16,12 +16,7 @@
 package org.openrewrite.hibernate;
 
 import lombok.Getter;
-import org.openrewrite.Cursor;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.FindSourceFiles;
-import org.openrewrite.Preconditions;
-import org.openrewrite.Recipe;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.xml.XmlIsoVisitor;
 import org.openrewrite.xml.trait.Namespaced;
