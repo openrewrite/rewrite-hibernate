@@ -40,12 +40,12 @@ public class MoveValidToContainerElement extends Recipe {
 
     @Getter
     final String description = "Hibernate Validator 9.1 deprecates requesting cascaded validation at the container level, and warns " +
-            "while building the metadata for declarations such as `@Valid List<Order> orders`. Rewrites those to " +
-            "the type argument form `List<@Valid Order> orders` that has been available since Bean Validation " +
-            "2.0. The element type argument is annotated for `Iterable` and `Optional` containers, and the value " +
-            "type argument for `Map`, matching where the built-in value extractors cascade to. `@Valid` on " +
-            "anything other than one of those containers is left alone, as are wildcard, raw and array type " +
-            "arguments.";
+      "while building the metadata for declarations such as `@Valid List<Order> orders`. Rewrites those to " +
+      "the type argument form `List<@Valid Order> orders` that has been available since Bean Validation " +
+      "2.0. The element type argument is annotated for `Iterable` and `Optional` containers, and the value " +
+      "type argument for `Map`, matching where the built-in value extractors cascade to. `@Valid` on " +
+      "anything other than one of those containers is left alone, as are wildcard, raw and array type " +
+      "arguments.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -153,7 +153,7 @@ public class MoveValidToContainerElement extends Recipe {
             Space prefix = annotatedType.getPrefix();
             Space kept = prefix.isEmpty() ? valid.getPrefix() : prefix;
             return container.withPrefix(kept.withComments(
-                    ListUtils.concatAll(kept.getComments(), container.getPrefix().getComments())));
+              ListUtils.concatAll(kept.getComments(), container.getPrefix().getComments())));
         }
         return annotatedType.withAnnotations(remaining).withTypeExpression(container);
     }
@@ -192,10 +192,10 @@ public class MoveValidToContainerElement extends Recipe {
                 return null;
             }
             annotated = annotatedType.withAnnotations(ListUtils.concat(elementValid(valid),
-                    ListUtils.mapFirst(annotatedType.getAnnotations(), first -> first.withPrefix(Space.SINGLE_SPACE))));
+              ListUtils.mapFirst(annotatedType.getAnnotations(), first -> first.withPrefix(Space.SINGLE_SPACE))));
         } else {
             annotated = new J.AnnotatedType(Tree.randomId(), typeArgument.getPrefix(), Markers.EMPTY,
-                    singletonList(elementValid(valid)), ((TypeTree) typeArgument).withPrefix(Space.SINGLE_SPACE));
+              singletonList(elementValid(valid)), ((TypeTree) typeArgument).withPrefix(Space.SINGLE_SPACE));
         }
         return parameterized.withTypeParameters(ListUtils.map(typeArguments, (i, arg) -> i == index ? annotated : arg));
     }
@@ -243,8 +243,8 @@ public class MoveValidToContainerElement extends Recipe {
             return null;
         }
         return qualified.withName(name.withPrefix(Space.SINGLE_SPACE)
-                .withAnnotations(ListUtils.concat(elementValid(valid),
-                        ListUtils.mapFirst(name.getAnnotations(), first -> first.withPrefix(Space.SINGLE_SPACE)))));
+          .withAnnotations(ListUtils.concat(elementValid(valid),
+            ListUtils.mapFirst(name.getAnnotations(), first -> first.withPrefix(Space.SINGLE_SPACE)))));
     }
 
     /**

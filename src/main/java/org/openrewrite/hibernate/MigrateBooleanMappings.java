@@ -61,82 +61,82 @@ public class MigrateBooleanMappings extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(new UsesType<>("org.hibernate.annotations.Type", true),
-                new JavaIsoVisitor<ExecutionContext>() {
-                    @Override
-                    public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
-                        J.Annotation ann = super.visitAnnotation(annotation, ctx);
-                        if (!TypeUtils.isOfClassType(ann.getType(), "org.hibernate.annotations.Type")) {
-                            return ann;
-                        }
-                        List<Expression> args = ann.getArguments();
-                        if (args == null) {
-                            return ann;
-                        }
+          new JavaIsoVisitor<ExecutionContext>() {
+              @Override
+              public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
+                  J.Annotation ann = super.visitAnnotation(annotation, ctx);
+                  if (!TypeUtils.isOfClassType(ann.getType(), "org.hibernate.annotations.Type")) {
+                      return ann;
+                  }
+                  List<Expression> args = ann.getArguments();
+                  if (args == null) {
+                      return ann;
+                  }
 
-                        String converterName = null;
-                        String legacyClassFQN = null;
-                        for (Expression arg : args) {
-                            String key;
-                            if (arg instanceof J.Assignment) {
-                                J.Assignment a = (J.Assignment) arg;
-                                if (!(a.getVariable() instanceof J.Identifier)) {
-                                    continue;
-                                }
-                                String attr = ((J.Identifier) a.getVariable()).getSimpleName();
-                                if ("type".equals(attr) && a.getAssignment() instanceof J.Literal) {
-                                    Object v = ((J.Literal) a.getAssignment()).getValue();
-                                    key = v instanceof String ? (String) v : null;
-                                } else if ("value".equals(attr)) {
-                                    legacyClassFQN = classRefFQN(a.getAssignment());
-                                    key = legacyClassFQN;
-                                } else {
-                                    continue;
-                                }
-                            } else if (args.size() == 1) {
-                                legacyClassFQN = classRefFQN(arg);
-                                key = legacyClassFQN;
-                            } else {
-                                continue;
-                            }
-                            if (key != null) {
-                                converterName = REPLACEMENTS.get(key);
-                                if (converterName != null) {
-                                    break;
-                                }
-                            }
-                        }
-                        if (converterName == null) {
-                            return ann;
-                        }
+                  String converterName = null;
+                  String legacyClassFQN = null;
+                  for (Expression arg : args) {
+                      String key;
+                      if (arg instanceof J.Assignment) {
+                          J.Assignment a = (J.Assignment) arg;
+                          if (!(a.getVariable() instanceof J.Identifier)) {
+                              continue;
+                          }
+                          String attr = ((J.Identifier) a.getVariable()).getSimpleName();
+                          if ("type".equals(attr) && a.getAssignment() instanceof J.Literal) {
+                              Object v = ((J.Literal) a.getAssignment()).getValue();
+                              key = v instanceof String ? (String) v : null;
+                          } else if ("value".equals(attr)) {
+                              legacyClassFQN = classRefFQN(a.getAssignment());
+                              key = legacyClassFQN;
+                          } else {
+                              continue;
+                          }
+                      } else if (args.size() == 1) {
+                          legacyClassFQN = classRefFQN(arg);
+                          key = legacyClassFQN;
+                      } else {
+                          continue;
+                      }
+                      if (key != null) {
+                          converterName = REPLACEMENTS.get(key);
+                          if (converterName != null) {
+                              break;
+                          }
+                      }
+                  }
+                  if (converterName == null) {
+                      return ann;
+                  }
 
-                        String converterFQN = "org.hibernate.type." + converterName;
-                        ann = JavaTemplate.builder("@Convert(converter = " + converterName + ".class)")
-                                .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "hibernate-core-6+", "jakarta.persistence-api"))
-                                .imports(converterFQN, "jakarta.persistence.Convert")
-                                .contextSensitive()
-                                .build().apply(getCursor(), ann.getCoordinates().replace());
+                  String converterFQN = "org.hibernate.type." + converterName;
+                  ann = JavaTemplate.builder("@Convert(converter = " + converterName + ".class)")
+                    .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "hibernate-core-6+", "jakarta.persistence-api"))
+                    .imports(converterFQN, "jakarta.persistence.Convert")
+                    .contextSensitive()
+                    .build().apply(getCursor(), ann.getCoordinates().replace());
 
-                        maybeRemoveImport("org.hibernate.annotations.Type");
-                        if (legacyClassFQN != null) {
-                            maybeRemoveImport(legacyClassFQN);
-                        }
-                        maybeAddImport("jakarta.persistence.Convert");
-                        maybeAddImport(converterFQN);
-                        return ann;
-                    }
+                  maybeRemoveImport("org.hibernate.annotations.Type");
+                  if (legacyClassFQN != null) {
+                      maybeRemoveImport(legacyClassFQN);
+                  }
+                  maybeAddImport("jakarta.persistence.Convert");
+                  maybeAddImport(converterFQN);
+                  return ann;
+              }
 
-                    private @Nullable String classRefFQN(Expression expr) {
-                        if (!(expr instanceof J.FieldAccess)) {
-                            return null;
-                        }
-                        J.FieldAccess fa = (J.FieldAccess) expr;
-                        if (!"class".equals(fa.getName().getSimpleName())) {
-                            return null;
-                        }
-                        JavaType.FullyQualified fqn = TypeUtils.asFullyQualified(fa.getTarget().getType());
-                        return fqn == null ? null : fqn.getFullyQualifiedName();
-                    }
-                }
+              private @Nullable String classRefFQN(Expression expr) {
+                  if (!(expr instanceof J.FieldAccess)) {
+                      return null;
+                  }
+                  J.FieldAccess fa = (J.FieldAccess) expr;
+                  if (!"class".equals(fa.getName().getSimpleName())) {
+                      return null;
+                  }
+                  JavaType.FullyQualified fqn = TypeUtils.asFullyQualified(fa.getTarget().getType());
+                  return fqn == null ? null : fqn.getFullyQualifiedName();
+              }
+          }
         );
     }
 }

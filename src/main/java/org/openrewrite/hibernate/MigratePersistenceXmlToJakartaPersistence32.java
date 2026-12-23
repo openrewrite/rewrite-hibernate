@@ -36,7 +36,7 @@ public class MigratePersistenceXmlToJakartaPersistence32 extends Recipe {
 
     @Getter
     final String description = "Update Jakarta Persistence 3.0 and 3.1 descriptors named `persistence.xml` to 3.2. " +
-            "Preserve newer descriptors, namespace prefixes and unrelated schema locations.";
+      "Preserve newer descriptors, namespace prefixes and unrelated schema locations.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -46,12 +46,12 @@ public class MigratePersistenceXmlToJakartaPersistence32 extends Recipe {
                 Xml.Tag root = document.getRoot();
                 Namespaced namespaced = new Namespaced(new Cursor(getCursor(), root));
                 if (!"persistence".equals(namespaced.getLocalName().orElse(null)) ||
-                    !NAMESPACE.equals(namespaced.getNamespaceUri().orElse(null))) {
+                  !NAMESPACE.equals(namespaced.getNamespaceUri().orElse(null))) {
                     return document;
                 }
                 String version = root.getAttributes().stream()
-                        .filter(a -> "version".equals(a.getKeyAsString()))
-                        .map(Xml.Attribute::getValueAsString).findFirst().orElse("");
+                  .filter(a -> "version".equals(a.getKeyAsString()))
+                  .map(Xml.Attribute::getValueAsString).findFirst().orElse("");
                 if (!"3.0".equals(version) && !"3.1".equals(version)) {
                     return document;
                 }

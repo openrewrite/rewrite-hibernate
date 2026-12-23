@@ -32,25 +32,25 @@ class MigratePersistenceXmlTest implements RewriteTest {
             .cycles(3).expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd"
-                         version="2.2">
-                <persistence-unit name="example" transaction-type="RESOURCE_LOCAL">
-                    <class>example.Account</class>
-                </persistence-unit>
-            </persistence>
-            """,
+              <persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd"
+                           version="2.2">
+                  <persistence-unit name="example" transaction-type="RESOURCE_LOCAL">
+                      <class>example.Account</class>
+                  </persistence-unit>
+              </persistence>
+              """,
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
-                         version="3.2">
-                <persistence-unit name="example" transaction-type="RESOURCE_LOCAL">
-                    <class>example.Account</class>
-                </persistence-unit>
-            </persistence>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+                           version="3.2">
+                  <persistence-unit name="example" transaction-type="RESOURCE_LOCAL">
+                      <class>example.Account</class>
+                  </persistence-unit>
+              </persistence>
+              """,
             spec -> spec.path("src/main/resources/META-INF/persistence.xml")
           )
         );
@@ -82,25 +82,25 @@ class MigratePersistenceXmlTest implements RewriteTest {
             .cycles(3).expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <p:persistence xmlns:p="https://jakarta.ee/xml/ns/persistence"
-                           xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
-                           schema:schemaLocation="urn:before before.xsd
-                                                 https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd urn:after after.xsd"
-                           version="3.1">
-                <p:persistence-unit name="one"/>
-                <p:persistence-unit name="two"/>
-            </p:persistence>
-            """,
+              <p:persistence xmlns:p="https://jakarta.ee/xml/ns/persistence"
+                             xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
+                             schema:schemaLocation="urn:before before.xsd
+                                                   https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd urn:after after.xsd"
+                             version="3.1">
+                  <p:persistence-unit name="one"/>
+                  <p:persistence-unit name="two"/>
+              </p:persistence>
+              """,
             """
-            <p:persistence xmlns:p="https://jakarta.ee/xml/ns/persistence"
-                           xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
-                           schema:schemaLocation="urn:before before.xsd
-                                                 https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd urn:after after.xsd"
-                           version="3.2">
-                <p:persistence-unit name="one"/>
-                <p:persistence-unit name="two"/>
-            </p:persistence>
-            """,
+              <p:persistence xmlns:p="https://jakarta.ee/xml/ns/persistence"
+                             xmlns:schema="http://www.w3.org/2001/XMLSchema-instance"
+                             schema:schemaLocation="urn:before before.xsd
+                                                   https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd urn:after after.xsd"
+                             version="3.2">
+                  <p:persistence-unit name="one"/>
+                  <p:persistence-unit name="two"/>
+              </p:persistence>
+              """,
             spec -> spec.path("module/src/main/resources/META-INF/persistence.xml")
           )
         );
@@ -127,22 +127,22 @@ class MigratePersistenceXmlTest implements RewriteTest {
     void preservesHibernate6AndEe9Contracts(String target) {
         rewriteRun(
           spec -> spec.recipeFromResources("EE9".equals(target) ?
-              "org.openrewrite.java.migrate.jakarta.JavaxPersistenceXmlToJakartaPersistenceXml" :
-              "org.openrewrite.hibernate.MigrateToHibernate" + target)
+            "org.openrewrite.java.migrate.jakarta.JavaxPersistenceXmlToJakartaPersistenceXml" :
+            "org.openrewrite.hibernate.MigrateToHibernate" + target)
             .cycles(3).expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd"
-                         version="2.2"/>
-            """,
+              <persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd"
+                           version="2.2"/>
+              """,
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
-                         version="3.0"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+                           version="3.0"/>
+              """,
             spec -> spec.path("src/main/resources/META-INF/persistence.xml")
           )
         );
@@ -156,8 +156,8 @@ class MigratePersistenceXmlTest implements RewriteTest {
             .cycles(3).expectedCyclesThatMakeChanges(0),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
+              """,
             spec -> spec.path("src/main/resources/custom.xml"))
         );
     }

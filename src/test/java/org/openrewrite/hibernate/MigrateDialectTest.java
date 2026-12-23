@@ -36,21 +36,21 @@ class MigrateDialectTest implements RewriteTest {
         rewriteRun(
           yaml(
             """
-            spring:
-              jpa:
-                database-platform: org.hibernate.dialect.MySQL5Dialect
-                properties:
-                  hibernate:
-                    dialect: org.hibernate.dialect.MySQL5Dialect
-            """,
+              spring:
+                jpa:
+                  database-platform: org.hibernate.dialect.MySQL5Dialect
+                  properties:
+                    hibernate:
+                      dialect: org.hibernate.dialect.MySQL5Dialect
+              """,
             """
-            spring:
-              jpa:
-                database-platform: org.hibernate.dialect.MySQLDialect
-                properties:
-                  hibernate:
-                    dialect: org.hibernate.dialect.MySQLDialect
-            """,
+              spring:
+                jpa:
+                  database-platform: org.hibernate.dialect.MySQLDialect
+                  properties:
+                    hibernate:
+                      dialect: org.hibernate.dialect.MySQLDialect
+              """,
             s -> s.path("src/main/resources/application.yml")
           )
         );
@@ -61,13 +61,13 @@ class MigrateDialectTest implements RewriteTest {
         rewriteRun(
           properties(
             """
-            spring.jpa.database-platform=org.hibernate.dialect.MySQL5Dialect
-            spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL5Dialect
-            """,
+              spring.jpa.database-platform=org.hibernate.dialect.MySQL5Dialect
+              spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL5Dialect
+              """,
             """
-            spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
-            spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
-            """,
+              spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+              spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+              """,
             s -> s.path("src/main/resources/application.properties")
           )
         );
@@ -78,15 +78,15 @@ class MigrateDialectTest implements RewriteTest {
         rewriteRun(
           yaml(
             """
-            spring:
-              jpa:
-                database-platform: org.hibernate.dialect.PostgreSQL95Dialect
-            """,
+              spring:
+                jpa:
+                  database-platform: org.hibernate.dialect.PostgreSQL95Dialect
+              """,
             """
-            spring:
-              jpa:
-                database-platform: org.hibernate.dialect.PostgreSQLDialect
-            """,
+              spring:
+                jpa:
+                  database-platform: org.hibernate.dialect.PostgreSQLDialect
+              """,
             s -> s.path("src/main/resources/application.yml")
           )
         );
@@ -97,15 +97,15 @@ class MigrateDialectTest implements RewriteTest {
         rewriteRun(
           yaml(
             """
-            spring:
-              jpa:
-                database-platform: org.hibernate.dialect.Oracle12cDialect
-            """,
+              spring:
+                jpa:
+                  database-platform: org.hibernate.dialect.Oracle12cDialect
+              """,
             """
-            spring:
-              jpa:
-                database-platform: org.hibernate.dialect.OracleDialect
-            """,
+              spring:
+                jpa:
+                  database-platform: org.hibernate.dialect.OracleDialect
+              """,
             s -> s.path("src/main/resources/application.yml")
           )
         );
@@ -116,10 +116,10 @@ class MigrateDialectTest implements RewriteTest {
         rewriteRun(
           yaml(
             """
-            spring:
-              jpa:
-                database-platform: org.hibernate.dialect.MySQLDialect
-            """,
+              spring:
+                jpa:
+                  database-platform: org.hibernate.dialect.MySQLDialect
+              """,
             s -> s.path("src/main/resources/application.yml")
           )
         );

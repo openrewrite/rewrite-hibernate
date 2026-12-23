@@ -48,16 +48,16 @@ public class TypeAnnotationParameter extends Recipe {
 
     @Getter
     final String description = "Migrate Hibernate type class references and supported basic type registry names to Hibernate 6 annotations. " +
-            "Unrecognized registry names are retained for manual migration.";
+      "Unrecognized registry names are retained for manual migration.";
 
     @Getter
     final Duration estimatedEffortPerOccurrence = Duration.ofMinutes(1);
 
     private static final Set<String> REMOVED_FQNS = new HashSet<>(Arrays.asList(
-            "org.hibernate.type.EnumType",
-            "org.hibernate.type.SerializableType",
-            "org.hibernate.type.SerializableToBlobType",
-            "org.hibernate.type.TextType"));
+      "org.hibernate.type.EnumType",
+      "org.hibernate.type.SerializableType",
+      "org.hibernate.type.SerializableToBlobType",
+      "org.hibernate.type.TextType"));
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -99,8 +99,8 @@ public class TypeAnnotationParameter extends Recipe {
                     // A local TypeDef takes precedence over a built-in registry name.
                     if (getCursor().getNearestMessage(name) == null) {
                         String jdbcType = "uuid-char".equals(name) ? "CHAR" :
-                                "org.hibernate.type.UUIDCharType".equals(name) ? "VARCHAR" :
-                                "uuid-binary".equals(name) ? "BINARY" : "text".equals(name) ? "LONGVARCHAR" : null;
+                          "org.hibernate.type.UUIDCharType".equals(name) ? "VARCHAR" :
+                            "uuid-binary".equals(name) ? "BINARY" : "text".equals(name) ? "LONGVARCHAR" : null;
                         if (jdbcType != null) {
                             return migrateBasicType(a, name, jdbcType, ctx);
                         }
@@ -112,8 +112,8 @@ public class TypeAnnotationParameter extends Recipe {
                     if (arg instanceof J.Assignment) {
                         J.Assignment assignment = (J.Assignment) arg;
                         if (assignment.getVariable() instanceof J.Identifier &&
-                                "type".equals(((J.Identifier) assignment.getVariable()).getSimpleName()) &&
-                                assignment.getAssignment() instanceof J.Literal) {
+                          "type".equals(((J.Identifier) assignment.getVariable()).getSimpleName()) &&
+                          assignment.getAssignment() instanceof J.Literal) {
                             String fqTypeName = (String) ((J.Literal) assignment.getAssignment()).getValue();
                             return REMOVED_FQNS.contains(fqTypeName);
                         }
@@ -131,10 +131,10 @@ public class TypeAnnotationParameter extends Recipe {
                     maybeAddImport("jakarta.persistence.Temporal");
                     maybeAddImport("jakarta.persistence.TemporalType");
                     return JavaTemplate.builder("@Temporal(TemporalType." + temporalType.toUpperCase() + ")")
-                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "jakarta.persistence-api"))
-                            .imports("jakarta.persistence.Temporal", "jakarta.persistence.TemporalType")
-                            .build()
-                            .apply(getCursor(), a.getCoordinates().replace());
+                      .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "jakarta.persistence-api"))
+                      .imports("jakarta.persistence.Temporal", "jakarta.persistence.TemporalType")
+                      .build()
+                      .apply(getCursor(), a.getCoordinates().replace());
                 }
 
                 // Replace argument with .class reference to the same type
@@ -147,7 +147,7 @@ public class TypeAnnotationParameter extends Recipe {
                         if (arg instanceof J.Assignment) {
                             J.Assignment assignment = (J.Assignment) arg;
                             if (assignment.getVariable() instanceof J.Identifier &&
-                                    attributeName.equals(((J.Identifier) assignment.getVariable()).getSimpleName())) {
+                              attributeName.equals(((J.Identifier) assignment.getVariable()).getSimpleName())) {
                                 return assignment.getAssignment();
                             }
                         }
@@ -159,7 +159,7 @@ public class TypeAnnotationParameter extends Recipe {
             private @Nullable String getTemporalTypeArgument(J.Annotation a) {
                 Expression type = getAttributeValue(a, "type");
                 return J.Literal.isLiteralValue(type, "date") || J.Literal.isLiteralValue(type, "time") ||
-                        J.Literal.isLiteralValue(type, "timestamp") ? (String) ((J.Literal) type).getValue() : null;
+                  J.Literal.isLiteralValue(type, "timestamp") ? (String) ((J.Literal) type).getValue() : null;
             }
 
             private J.Annotation migrateBasicType(J.Annotation a, String name, String jdbcType, ExecutionContext ctx) {
@@ -171,35 +171,35 @@ public class TypeAnnotationParameter extends Recipe {
                     J.VariableDeclarations variables = (J.VariableDeclarations) target;
                     Cursor scope = owner.getParentTreeCursor();
                     compatible = scope.getValue() instanceof J.Block &&
-                            scope.getParentTreeCursor().getValue() instanceof J.ClassDeclaration &&
-                            variables.getVariables().stream().allMatch(v -> !(v.getType() instanceof JavaType.Array) &&
-                                    TypeUtils.isOfClassType(v.getType(), javaType));
+                      scope.getParentTreeCursor().getValue() instanceof J.ClassDeclaration &&
+                      variables.getVariables().stream().allMatch(v -> !(v.getType() instanceof JavaType.Array) &&
+                        TypeUtils.isOfClassType(v.getType(), javaType));
                 } else if (target instanceof J.MethodDeclaration) {
                     J.MethodDeclaration method = (J.MethodDeclaration) target;
                     JavaType returnType = method.getMethodType() == null ? null : method.getMethodType().getReturnType();
                     compatible = method.getReturnTypeExpression() != null &&
-                            !(returnType instanceof JavaType.Array) && TypeUtils.isOfClassType(returnType, javaType) &&
-                            (method.getParameters().isEmpty() || method.getParameters().get(0) instanceof J.Empty);
+                      !(returnType instanceof JavaType.Array) && TypeUtils.isOfClassType(returnType, javaType) &&
+                      (method.getParameters().isEmpty() || method.getParameters().get(0) instanceof J.Empty);
                 }
                 if (!compatible || (getAttributeValue(a, "parameters") != null && !hasEmptyParameters(a)) ||
-                        service(AnnotationService.class)
-                                .getAllAnnotations(owner).stream().anyMatch(annotation ->
-                                        TypeUtils.isOfClassType(annotation.getType(), "org.hibernate.annotations.JdbcTypeCode"))) {
+                  service(AnnotationService.class)
+                    .getAllAnnotations(owner).stream().anyMatch(annotation ->
+                    TypeUtils.isOfClassType(annotation.getType(), "org.hibernate.annotations.JdbcTypeCode"))) {
                     return a;
                 }
                 maybeRemoveImport(ORG_HIBERNATE_ANNOTATIONS_TYPE);
                 maybeAddImport("org.hibernate.annotations.JdbcTypeCode");
                 maybeAddImport("org.hibernate.type.SqlTypes");
                 return JavaTemplate.builder("@JdbcTypeCode(SqlTypes." + jdbcType + ")")
-                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "hibernate-core-6+"))
-                        .imports("org.hibernate.annotations.JdbcTypeCode", "org.hibernate.type.SqlTypes")
-                        .build().apply(getCursor(), a.getCoordinates().replace());
+                  .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "hibernate-core-6+"))
+                  .imports("org.hibernate.annotations.JdbcTypeCode", "org.hibernate.type.SqlTypes")
+                  .build().apply(getCursor(), a.getCoordinates().replace());
             }
 
             private boolean hasEmptyParameters(J.Annotation a) {
                 Expression parameters = getAttributeValue(a, "parameters");
                 return parameters instanceof J.NewArray && ((J.NewArray) parameters).getInitializer() != null &&
-                        ((J.NewArray) parameters).getInitializer().stream().allMatch(element -> element instanceof J.Empty);
+                  ((J.NewArray) parameters).getInitializer().stream().allMatch(element -> element instanceof J.Empty);
             }
 
             private J.Annotation replaceArgumentWithClass(J.Annotation a) {
@@ -209,8 +209,8 @@ public class TypeAnnotationParameter extends Recipe {
                     if (arg instanceof J.Assignment) {
                         J.Assignment assignment = (J.Assignment) arg;
                         if (assignment.getVariable() instanceof J.Identifier &&
-                                "type".equals(((J.Identifier) assignment.getVariable()).getSimpleName()) &&
-                                assignment.getAssignment() instanceof J.Literal) {
+                          "type".equals(((J.Identifier) assignment.getVariable()).getSimpleName()) &&
+                          assignment.getAssignment() instanceof J.Literal) {
                             String fqTypeName = (String) ((J.Literal) assignment.getAssignment()).getValue();
 
                             Expression nearestMessage = getCursor().getNearestMessage(fqTypeName);
@@ -237,17 +237,17 @@ public class TypeAnnotationParameter extends Recipe {
                                 return arg;
                             }
                             Expression classRef = nearestMessage != null && nearestMessage.getType() != JavaType.Unknown.getInstance() ?
-                                    nearestMessage :
-                                    buildClassReference(
-                                            nearestMessage != null ? getFullyQualifiedTypeName(nearestMessage) : fqTypeName,
-                                            isOnlyParameter ? Space.EMPTY : assignment.getAssignment().getPrefix());
+                              nearestMessage :
+                              buildClassReference(
+                                nearestMessage != null ? getFullyQualifiedTypeName(nearestMessage) : fqTypeName,
+                                isOnlyParameter ? Space.EMPTY : assignment.getAssignment().getPrefix());
 
                             if (isOnlyParameter) {
                                 return classRef.withPrefix(Space.EMPTY);
                             }
                             return assignment
-                                    .withVariable(((J.Identifier) assignment.getVariable()).withSimpleName("value"))
-                                    .withAssignment(classRef);
+                              .withVariable(((J.Identifier) assignment.getVariable()).withSimpleName("value"))
+                              .withAssignment(classRef);
                         }
                     }
                     return arg;
@@ -257,23 +257,23 @@ public class TypeAnnotationParameter extends Recipe {
             private J.FieldAccess buildClassReference(String fullyQualifiedName, Space prefix) {
                 String[] parts = fullyQualifiedName.split("\\.");
                 J.Identifier identifier = new J.Identifier(
-                        Tree.randomId(),
-                        Space.EMPTY,
-                        Markers.EMPTY,
-                        emptyList(),
-                        parts[parts.length - 1],
-                        JavaType.buildType(fullyQualifiedName),
-                        null
+                  Tree.randomId(),
+                  Space.EMPTY,
+                  Markers.EMPTY,
+                  emptyList(),
+                  parts[parts.length - 1],
+                  JavaType.buildType(fullyQualifiedName),
+                  null
                 );
                 // Add .class at the end
                 maybeAddImport(fullyQualifiedName);
                 return new J.FieldAccess(
-                        Tree.randomId(),
-                        prefix,
-                        Markers.EMPTY,
-                        identifier,
-                        JLeftPadded.build(new J.Identifier(Tree.randomId(), Space.EMPTY, Markers.EMPTY, emptyList(), "class", null, null)),
-                        JavaType.buildType("java.lang.Class")
+                  Tree.randomId(),
+                  prefix,
+                  Markers.EMPTY,
+                  identifier,
+                  JLeftPadded.build(new J.Identifier(Tree.randomId(), Space.EMPTY, Markers.EMPTY, emptyList(), "class", null, null)),
+                  JavaType.buildType("java.lang.Class")
                 );
             }
 
@@ -284,7 +284,7 @@ public class TypeAnnotationParameter extends Recipe {
 
             private boolean containsTypeDefWithNonLiteralName(J.Annotation typeDefs) {
                 return FindAnnotations.find(typeDefs, "@" + ORG_HIBERNATE_ANNOTATIONS_TYPEDEF).stream()
-                        .anyMatch(this::hasNonLiteralName);
+                  .anyMatch(this::hasNonLiteralName);
             }
 
             private void removeTypeDefAnnotations(J.Annotation typeDefAnnotation) {

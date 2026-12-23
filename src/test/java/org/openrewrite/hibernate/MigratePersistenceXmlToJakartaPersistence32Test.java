@@ -38,17 +38,17 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="urn:before before.xsd https://jakarta.ee/xml/ns/persistence old.xsd urn:after after.xsd"
-                         version="3.0"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="urn:before before.xsd https://jakarta.ee/xml/ns/persistence old.xsd urn:after after.xsd"
+                           version="3.0"/>
+              """,
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="urn:before before.xsd https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd urn:after after.xsd"
-                         version="3.2"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="urn:before before.xsd https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd urn:after after.xsd"
+                           version="3.2"/>
+              """,
             spec -> spec.path("META-INF/persistence.xml"))
         );
     }
@@ -59,11 +59,11 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.1"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.1"/>
+              """,
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.2"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.2"/>
+              """,
             spec -> spec.path("persistence.xml"))
         );
     }
@@ -74,17 +74,17 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="urn:other https://jakarta.ee/xml/ns/persistence urn:after after.xsd"
-                         version="3.0"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="urn:other https://jakarta.ee/xml/ns/persistence urn:after after.xsd"
+                           version="3.0"/>
+              """,
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="urn:other https://jakarta.ee/xml/ns/persistence urn:after after.xsd"
-                         version="3.2"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="urn:other https://jakarta.ee/xml/ns/persistence urn:after after.xsd"
+                           version="3.2"/>
+              """,
             spec -> spec.path("persistence.xml"))
         );
     }
@@ -95,17 +95,17 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence old.xsd dangling"
-                         version="3.1"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence old.xsd dangling"
+                           version="3.1"/>
+              """,
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
-                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                         xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence old.xsd dangling"
-                         version="3.2"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+                           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence old.xsd dangling"
+                           version="3.2"/>
+              """,
             spec -> spec.path("persistence.xml"))
         );
     }
@@ -116,17 +116,17 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:other="urn:other"
-                         schemaLocation="https://jakarta.ee/xml/ns/persistence unqualified.xsd"
-                         other:schemaLocation="https://jakarta.ee/xml/ns/persistence unrelated.xsd"
-                         other:version="3.0" version="3.0"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:other="urn:other"
+                           schemaLocation="https://jakarta.ee/xml/ns/persistence unqualified.xsd"
+                           other:schemaLocation="https://jakarta.ee/xml/ns/persistence unrelated.xsd"
+                           other:version="3.0" version="3.0"/>
+              """,
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:other="urn:other"
-                         schemaLocation="https://jakarta.ee/xml/ns/persistence unqualified.xsd"
-                         other:schemaLocation="https://jakarta.ee/xml/ns/persistence unrelated.xsd"
-                         other:version="3.0" version="3.2"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:other="urn:other"
+                           schemaLocation="https://jakarta.ee/xml/ns/persistence unqualified.xsd"
+                           other:schemaLocation="https://jakarta.ee/xml/ns/persistence unrelated.xsd"
+                           other:version="3.0" version="3.2"/>
+              """,
             spec -> spec.path("persistence.xml"))
         );
     }
@@ -148,13 +148,13 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(0),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence"/>
+              """,
             spec -> spec.path("one/persistence.xml")),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:other="urn:other" other:version="3.0"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:other="urn:other" other:version="3.0"/>
+              """,
             spec -> spec.path("two/persistence.xml"))
         );
     }
@@ -166,8 +166,8 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(0),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
+              """,
             spec -> spec.path(path))
         );
     }
@@ -178,17 +178,17 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(1),
           xml(
             """
-            <p:persistence xmlns:p="https://jakarta.ee/xml/ns/persistence"
-                           xmlns:x="http://www.w3.org/2001/XMLSchema-instance"
-                           x:schemaLocation="https://jakarta.ee/xml/ns/persistence old.xsd"
-                           version="3.0"/>
-            """,
+              <p:persistence xmlns:p="https://jakarta.ee/xml/ns/persistence"
+                             xmlns:x="http://www.w3.org/2001/XMLSchema-instance"
+                             x:schemaLocation="https://jakarta.ee/xml/ns/persistence old.xsd"
+                             version="3.0"/>
+              """,
             """
-            <p:persistence xmlns:p="https://jakarta.ee/xml/ns/persistence"
-                           xmlns:x="http://www.w3.org/2001/XMLSchema-instance"
-                           x:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
-                           version="3.2"/>
-            """,
+              <p:persistence xmlns:p="https://jakarta.ee/xml/ns/persistence"
+                             xmlns:x="http://www.w3.org/2001/XMLSchema-instance"
+                             x:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
+                             version="3.2"/>
+              """,
             spec -> spec.path("persistence.xml"))
         );
     }
@@ -199,23 +199,23 @@ class MigratePersistenceXmlToJakartaPersistence32Test implements RewriteTest {
           spec -> spec.expectedCyclesThatMakeChanges(0),
           xml(
             """
-            <entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
-            """,
+              <entity-mappings xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
+              """,
             spec -> spec.path("one/persistence.xml")),
           xml(
             """
-            <persistence xmlns="urn:other" xmlns:p="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
-            """,
+              <persistence xmlns="urn:other" xmlns:p="https://jakarta.ee/xml/ns/persistence" version="3.0"/>
+              """,
             spec -> spec.path("two/persistence.xml")),
           xml(
             """
-            <p:persistence xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:p="urn:other" version="3.0"/>
-            """,
+              <p:persistence xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:p="urn:other" version="3.0"/>
+              """,
             spec -> spec.path("three/persistence.xml")),
           xml(
             """
-            <wrapper><persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/></wrapper>
-            """,
+              <wrapper><persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0"/></wrapper>
+              """,
             spec -> spec.path("four/persistence.xml"))
         );
     }

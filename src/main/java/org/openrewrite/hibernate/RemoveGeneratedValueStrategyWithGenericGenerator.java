@@ -45,53 +45,53 @@ public class RemoveGeneratedValueStrategyWithGenericGenerator extends Recipe {
 
     @Getter
     final String description = "Hibernate 7 rejects `@GeneratedValue(strategy = TABLE|SEQUENCE, generator = \"X\")` " +
-            "when `\"X\"` resolves to a `@GenericGenerator` rather than a `@TableGenerator`/`@SequenceGenerator`, and falls back to a " +
-            "plain JPA generator that looks for a table named `\"X\"`. Dropping the `strategy` attribute keeps the custom " +
-            "generator intact and remains compatible with Hibernate 5.";
+      "when `\"X\"` resolves to a `@GenericGenerator` rather than a `@TableGenerator`/`@SequenceGenerator`, and falls back to a " +
+      "plain JPA generator that looks for a table named `\"X\"`. Dropping the `strategy` attribute keeps the custom " +
+      "generator intact and remains compatible with Hibernate 5.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(
-                Preconditions.and(
-                        new UsesType<>(GENERATED_VALUE, false),
-                        new UsesType<>(GENERIC_GENERATOR, false)),
-                new JavaIsoVisitor<ExecutionContext>() {
-                    @Override
-                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration cd, ExecutionContext ctx) {
-                        getCursor().putMessage("generatorsByName", collectGenerators(cd));
-                        return super.visitClassDeclaration(cd, ctx);
-                    }
+          Preconditions.and(
+            new UsesType<>(GENERATED_VALUE, false),
+            new UsesType<>(GENERIC_GENERATOR, false)),
+          new JavaIsoVisitor<ExecutionContext>() {
+              @Override
+              public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration cd, ExecutionContext ctx) {
+                  getCursor().putMessage("generatorsByName", collectGenerators(cd));
+                  return super.visitClassDeclaration(cd, ctx);
+              }
 
-                    @Override
-                    public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
-                        J.Annotation a = super.visitAnnotation(annotation, ctx);
-                        if (!TypeUtils.isOfClassType(a.getType(), GENERATED_VALUE)) {
-                            return a;
-                        }
+              @Override
+              public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
+                  J.Annotation a = super.visitAnnotation(annotation, ctx);
+                  if (!TypeUtils.isOfClassType(a.getType(), GENERATED_VALUE)) {
+                      return a;
+                  }
 
-                        Annotated gv = new Annotated(getCursor());
-                        AttributeValue strategy = gv.getAttributeValue("strategy").orElse(null);
-                        String generatorName = gv.getAttribute("generator").map(Literal::getString).orElse(null);
-                        if (strategy == null || generatorName == null) {
-                            return a;
-                        }
-                        if (!strategy.isEnumConstant(GENERATION_TYPE, "TABLE") &&
-                                !strategy.isEnumConstant(GENERATION_TYPE, "SEQUENCE")) {
-                            return a;
-                        }
+                  Annotated gv = new Annotated(getCursor());
+                  AttributeValue strategy = gv.getAttributeValue("strategy").orElse(null);
+                  String generatorName = gv.getAttribute("generator").map(Literal::getString).orElse(null);
+                  if (strategy == null || generatorName == null) {
+                      return a;
+                  }
+                  if (!strategy.isEnumConstant(GENERATION_TYPE, "TABLE") &&
+                    !strategy.isEnumConstant(GENERATION_TYPE, "SEQUENCE")) {
+                      return a;
+                  }
 
-                        Map<String, GeneratorKind> generators = getCursor().getNearestMessage("generatorsByName");
-                        if (generators == null || generators.get(generatorName) != GeneratorKind.GENERIC) {
-                            return a;
-                        }
+                  Map<String, GeneratorKind> generators = getCursor().getNearestMessage("generatorsByName");
+                  if (generators == null || generators.get(generatorName) != GeneratorKind.GENERIC) {
+                      return a;
+                  }
 
-                        J.Assignment strategyArg = (J.Assignment) strategy.getCursor().getParentTreeCursor().getValue();
-                        List<Expression> remaining = ListUtils.filter(a.getArguments(), arg -> arg != strategyArg);
-                        remaining = ListUtils.mapFirst(remaining, first -> first.withPrefix(Space.EMPTY));
-                        maybeRemoveImport(GENERATION_TYPE);
-                        return a.withArguments(remaining);
-                    }
-                });
+                  J.Assignment strategyArg = (J.Assignment) strategy.getCursor().getParentTreeCursor().getValue();
+                  List<Expression> remaining = ListUtils.filter(a.getArguments(), arg -> arg != strategyArg);
+                  remaining = ListUtils.mapFirst(remaining, first -> first.withPrefix(Space.EMPTY));
+                  maybeRemoveImport(GENERATION_TYPE);
+                  return a.withArguments(remaining);
+              }
+          });
     }
 
     private enum GeneratorKind {GENERIC, CONFLICTING}
@@ -111,7 +111,7 @@ public class RemoveGeneratedValueStrategyWithGenericGenerator extends Recipe {
         for (J.Annotation ann : annotations) {
             boolean isGeneric = TypeUtils.isOfClassType(ann.getType(), GENERIC_GENERATOR);
             boolean isConflicting = TypeUtils.isOfClassType(ann.getType(), TABLE_GENERATOR) ||
-                    TypeUtils.isOfClassType(ann.getType(), SEQUENCE_GENERATOR);
+              TypeUtils.isOfClassType(ann.getType(), SEQUENCE_GENERATOR);
             if (!isGeneric && !isConflicting) {
                 continue;
             }
@@ -136,8 +136,8 @@ public class RemoveGeneratedValueStrategyWithGenericGenerator extends Recipe {
             if (arg instanceof J.Assignment) {
                 J.Assignment assign = (J.Assignment) arg;
                 if (assign.getVariable() instanceof J.Identifier &&
-                        "name".equals(((J.Identifier) assign.getVariable()).getSimpleName()) &&
-                        assign.getAssignment() instanceof J.Literal) {
+                  "name".equals(((J.Identifier) assign.getVariable()).getSimpleName()) &&
+                  assign.getAssignment() instanceof J.Literal) {
                     Object v = ((J.Literal) assign.getAssignment()).getValue();
                     return v instanceof String ? (String) v : null;
                 }

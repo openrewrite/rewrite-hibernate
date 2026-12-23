@@ -205,10 +205,10 @@ class MigrateToHibernate60Test implements RewriteTest {
               </project>
               """,
             spec -> spec.after(after ->
-                assertThat(after)
-                    .contains("<groupId>org.hibernate.validator</groupId>")
-                    .doesNotContain("<groupId>org.hibernate.orm</groupId>")
-                    .actual())
+              assertThat(after)
+                .contains("<groupId>org.hibernate.validator</groupId>")
+                .doesNotContain("<groupId>org.hibernate.orm</groupId>")
+                .actual())
           )
         );
     }

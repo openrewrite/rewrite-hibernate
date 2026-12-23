@@ -37,7 +37,7 @@ import java.util.Optional;
 public class AddScalarPreferStandardBasicTypes extends Recipe {
 
     static final MethodMatcher ADD_SCALAR_MATCHER =
-            new MethodMatcher("org.hibernate.query.NativeQuery addScalar(String, org.hibernate.type.Type)");
+      new MethodMatcher("org.hibernate.query.NativeQuery addScalar(String, org.hibernate.type.Type)");
 
     private static final String STANDARD_BASIC_TYPES_FQN = "org.hibernate.type.StandardBasicTypes";
 
@@ -109,7 +109,7 @@ public class AddScalarPreferStandardBasicTypes extends Recipe {
                 Expression secondArg = m.getArguments().get(1);
                 JavaType secondArgType = secondArg.getType();
                 if (secondArgType == null || (secondArg instanceof J.FieldAccess &&
-                        TypeUtils.isOfClassType(((J.FieldAccess) secondArg).getTarget().getType(), STANDARD_BASIC_TYPES_FQN))) {
+                  TypeUtils.isOfClassType(((J.FieldAccess) secondArg).getTarget().getType(), STANDARD_BASIC_TYPES_FQN))) {
                     // Begins with StandardBasicTypes.*"
                     return m;
                 }
@@ -119,10 +119,10 @@ public class AddScalarPreferStandardBasicTypes extends Recipe {
                     maybeRemoveImport(secondArgType.toString());
                     maybeAddImport(STANDARD_BASIC_TYPES_FQN);
                     return JavaTemplate.builder("#{any(java.lang.String)}, StandardBasicTypes.#{}")
-                            .imports(STANDARD_BASIC_TYPES_FQN)
-                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "hibernate-core-6.+"))
-                            .build()
-                            .apply(updateCursor(m), m.getCoordinates().replaceArguments(), firstArg, standardBasicTypesConstant.get());
+                      .imports(STANDARD_BASIC_TYPES_FQN)
+                      .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "hibernate-core-6.+"))
+                      .build()
+                      .apply(updateCursor(m), m.getCoordinates().replaceArguments(), firstArg, standardBasicTypesConstant.get());
                 }
                 return m;
             }

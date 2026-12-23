@@ -34,23 +34,23 @@ class MigrateDialectXmlTest implements RewriteTest {
         rewriteRun(
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
-                <persistence-unit name="example">
-                    <properties>
-                        <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
-                    </properties>
-                </persistence-unit>
-            </persistence>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
+                  <persistence-unit name="example">
+                      <properties>
+                          <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
-                <persistence-unit name="example">
-                    <properties>
-                        <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
-                    </properties>
-                </persistence-unit>
-            </persistence>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
+                  <persistence-unit name="example">
+                      <properties>
+                          <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
             spec -> spec.path("src/main/resources/META-INF/persistence.xml")
           )
         );
@@ -61,19 +61,19 @@ class MigrateDialectXmlTest implements RewriteTest {
         rewriteRun(
           xml(
             """
-            <hibernate-configuration>
-                <session-factory>
-                    <property name="hibernate.dialect">org.hibernate.dialect.PostgreSQL95Dialect</property>
-                </session-factory>
-            </hibernate-configuration>
-            """,
+              <hibernate-configuration>
+                  <session-factory>
+                      <property name="hibernate.dialect">org.hibernate.dialect.PostgreSQL95Dialect</property>
+                  </session-factory>
+              </hibernate-configuration>
+              """,
             """
-            <hibernate-configuration>
-                <session-factory>
-                    <property name="hibernate.dialect">org.hibernate.dialect.PostgreSQLDialect</property>
-                </session-factory>
-            </hibernate-configuration>
-            """,
+              <hibernate-configuration>
+                  <session-factory>
+                      <property name="hibernate.dialect">org.hibernate.dialect.PostgreSQLDialect</property>
+                  </session-factory>
+              </hibernate-configuration>
+              """,
             spec -> spec.path("src/main/resources/hibernate.cfg.xml")
           )
         );
