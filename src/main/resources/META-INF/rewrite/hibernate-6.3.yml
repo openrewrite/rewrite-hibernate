@@ -30,6 +30,7 @@ recipeList:
       groupId: org.hibernate.orm
       artifactId: '*'
       newVersion: 6.3.x
+  - org.openrewrite.hibernate.RemoveJoinColumnFromManyToMany
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
