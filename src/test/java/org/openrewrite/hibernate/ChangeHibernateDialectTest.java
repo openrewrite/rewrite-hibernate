@@ -55,7 +55,7 @@ class ChangeHibernateDialectTest implements RewriteTest {
           """;
         rewriteRun(
           xml(before, before.replace("PostgreSQL95Dialect", "PostgreSQLDialect")
-              .replace("MySQL8Dialect", "MySQLDialect"), spec -> spec.path("hibernate.cfg.xml"))
+            .replace("MySQL8Dialect", "MySQLDialect"), spec -> spec.path("hibernate.cfg.xml"))
         );
     }
 
@@ -181,8 +181,8 @@ class ChangeHibernateDialectTest implements RewriteTest {
           """;
         rewriteRun(
           xml(before, before.replace("name=\"hibernate.dialect\" value=\"org.hibernate.dialect.MySQL8Dialect\"",
-                "name=\"hibernate.dialect\" value=\"org.hibernate.dialect.MySQLDialect\"")
-              .replace("Oracle12cDialect", "OracleDialect"), spec -> spec.path("persistence.xml"))
+            "name=\"hibernate.dialect\" value=\"org.hibernate.dialect.MySQLDialect\"")
+            .replace("Oracle12cDialect", "OracleDialect"), spec -> spec.path("persistence.xml"))
         );
     }
 
@@ -216,32 +216,32 @@ class ChangeHibernateDialectTest implements RewriteTest {
         rewriteRun(
           xml(
             """
-            <persistence>
-                <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
-                <persistence-unit name="example">
-                    <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
-                    <properties>
-                        <property name="dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
-                        <property name="custom.hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
-                        <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
-                        <property value="org.hibernate.dialect.MySQL8Dialect"/>
-                    </properties>
-                </persistence-unit>
-            </persistence>
-            """,
+              <persistence>
+                  <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+                  <persistence-unit name="example">
+                      <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+                      <properties>
+                          <property name="dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+                          <property name="custom.hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+                          <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
+                          <property value="org.hibernate.dialect.MySQL8Dialect"/>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
             spec -> spec.path("persistence.xml")),
           xml(
             """
-            <hibernate-configuration>
-                <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
-                <session-factory>
-                    <property name="custom.hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
-                    <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
-                    <property name="hibernate.dialect"><nested>org.hibernate.dialect.MySQL8Dialect</nested></property>
-                    <property>org.hibernate.dialect.MySQL8Dialect</property>
-                </session-factory>
-            </hibernate-configuration>
-            """,
+              <hibernate-configuration>
+                  <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
+                  <session-factory>
+                      <property name="custom.hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
+                      <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+                      <property name="hibernate.dialect"><nested>org.hibernate.dialect.MySQL8Dialect</nested></property>
+                      <property>org.hibernate.dialect.MySQL8Dialect</property>
+                  </session-factory>
+              </hibernate-configuration>
+              """,
             spec -> spec.path("hibernate.cfg.xml"))
         );
     }
@@ -277,34 +277,34 @@ class ChangeHibernateDialectTest implements RewriteTest {
         rewriteRun(
           xml(
             """
-            <persistence xmlns="urn:unrelated">
-                <persistence-unit name="example">
-                    <properties>
-                        <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
-                    </properties>
-                </persistence-unit>
-            </persistence>
-            """,
+              <persistence xmlns="urn:unrelated">
+                  <persistence-unit name="example">
+                      <properties>
+                          <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
             spec -> spec.path("META-INF/persistence.xml")),
           xml(
             """
-            <persistence xmlns="https://jakarta.ee/xml/ns/persistence">
-                <persistence-unit name="example">
-                    <properties>
-                        <property xmlns="urn:unrelated" name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
-                    </properties>
-                </persistence-unit>
-            </persistence>
-            """,
+              <persistence xmlns="https://jakarta.ee/xml/ns/persistence">
+                  <persistence-unit name="example">
+                      <properties>
+                          <property xmlns="urn:unrelated" name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+                      </properties>
+                  </persistence-unit>
+              </persistence>
+              """,
             spec -> spec.path("other/persistence.xml")),
           xml(
             """
-            <hibernate-configuration xmlns="urn:unrelated">
-                <session-factory>
-                    <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
-                </session-factory>
-            </hibernate-configuration>
-            """,
+              <hibernate-configuration xmlns="urn:unrelated">
+                  <session-factory>
+                      <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
+                  </session-factory>
+              </hibernate-configuration>
+              """,
             spec -> spec.path("hibernate.cfg.xml"))
         );
     }
@@ -346,21 +346,21 @@ class ChangeHibernateDialectTest implements RewriteTest {
             "package org.hibernate.dialect; public class MySQL8Dialect {}")),
           java(
             """
-            import org.hibernate.dialect.MySQL8Dialect;
+              import org.hibernate.dialect.MySQL8Dialect;
 
-            class Example {
-                MySQL8Dialect dialect;
-                String literal = "org.hibernate.dialect.MySQL8Dialect";
-            }
-            """,
+              class Example {
+                  MySQL8Dialect dialect;
+                  String literal = "org.hibernate.dialect.MySQL8Dialect";
+              }
+              """,
             """
-            import org.hibernate.dialect.MySQLDialect;
+              import org.hibernate.dialect.MySQLDialect;
 
-            class Example {
-                MySQLDialect dialect;
-                String literal = "org.hibernate.dialect.MySQL8Dialect";
-            }
-            """
+              class Example {
+                  MySQLDialect dialect;
+                  String literal = "org.hibernate.dialect.MySQL8Dialect";
+              }
+              """
           ),
           properties("spring.jpa.database-platform=org.hibernate.dialect.MySQL8Dialect",
             "spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect",

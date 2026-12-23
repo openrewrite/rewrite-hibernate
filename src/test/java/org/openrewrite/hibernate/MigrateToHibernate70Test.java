@@ -40,17 +40,17 @@ class MigrateToHibernate70Test extends AbstractMigrateToHibernateWithHypersisten
         rewriteRun(
           java(
             """
-            import org.hibernate.boot.spi.MetadataContributor;
+              import org.hibernate.boot.spi.MetadataContributor;
 
-            class MyContributor implements MetadataContributor {
-            }
-            """,
+              class MyContributor implements MetadataContributor {
+              }
+              """,
             """
-            import org.hibernate.boot.spi.AdditionalMappingContributor;
+              import org.hibernate.boot.spi.AdditionalMappingContributor;
 
-            class MyContributor implements AdditionalMappingContributor {
-            }
-            """
+              class MyContributor implements AdditionalMappingContributor {
+              }
+              """
           )
         );
     }
@@ -64,23 +64,23 @@ class MigrateToHibernate70Test extends AbstractMigrateToHibernateWithHypersisten
         rewriteRun(
           java(
             """
-            import org.hibernate.Session;
+              import org.hibernate.Session;
 
-            class MyService {
-                void save(Session session, Object entity) {
-                    session.save(entity);
-                }
-            }
-            """,
+              class MyService {
+                  void save(Session session, Object entity) {
+                      session.save(entity);
+                  }
+              }
+              """,
             """
-            import org.hibernate.Session;
+              import org.hibernate.Session;
 
-            class MyService {
-                void save(Session session, Object entity) {
-                    session.persist(entity);
-                }
-            }
-            """
+              class MyService {
+                  void save(Session session, Object entity) {
+                      session.persist(entity);
+                  }
+              }
+              """
           )
         );
     }
@@ -90,23 +90,23 @@ class MigrateToHibernate70Test extends AbstractMigrateToHibernateWithHypersisten
         rewriteRun(
           java(
             """
-            import org.hibernate.Session;
+              import org.hibernate.Session;
 
-            class MyService {
-                void delete(Session session, Object entity) {
-                    session.delete(entity);
-                }
-            }
-            """,
+              class MyService {
+                  void delete(Session session, Object entity) {
+                      session.delete(entity);
+                  }
+              }
+              """,
             """
-            import org.hibernate.Session;
+              import org.hibernate.Session;
 
-            class MyService {
-                void delete(Session session, Object entity) {
-                    session.remove(entity);
-                }
-            }
-            """
+              class MyService {
+                  void delete(Session session, Object entity) {
+                      session.remove(entity);
+                  }
+              }
+              """
           )
         );
     }
@@ -116,23 +116,23 @@ class MigrateToHibernate70Test extends AbstractMigrateToHibernateWithHypersisten
         rewriteRun(
           java(
             """
-            import org.hibernate.Session;
+              import org.hibernate.Session;
 
-            class MyService {
-                Object load(Session session) {
-                    return session.get(String.class, "id");
-                }
-            }
-            """,
+              class MyService {
+                  Object load(Session session) {
+                      return session.get(String.class, "id");
+                  }
+              }
+              """,
             """
-            import org.hibernate.Session;
+              import org.hibernate.Session;
 
-            class MyService {
-                Object load(Session session) {
-                    return session.find(String.class, "id");
-                }
-            }
-            """
+              class MyService {
+                  Object load(Session session) {
+                      return session.find(String.class, "id");
+                  }
+              }
+              """
           )
         );
     }
@@ -142,41 +142,41 @@ class MigrateToHibernate70Test extends AbstractMigrateToHibernateWithHypersisten
         rewriteRun(
           java(
             """
-            import org.hibernate.Session;
-            import org.hibernate.annotations.Cascade;
-            import org.hibernate.annotations.CascadeType;
+              import org.hibernate.Session;
+              import org.hibernate.annotations.Cascade;
+              import org.hibernate.annotations.CascadeType;
 
-            class MyEntity {
-                @Cascade(CascadeType.DELETE)
-                Object deleteRelated;
+              class MyEntity {
+                  @Cascade(CascadeType.DELETE)
+                  Object deleteRelated;
 
-                Object load(Session session) {
-                    return session.load(String.class, "id");
-                }
+                  Object load(Session session) {
+                      return session.load(String.class, "id");
+                  }
 
-                Object loadByName(Session session) {
-                    return session.load("org.example.MyEntity", "id");
-                }
-            }
-            """,
+                  Object loadByName(Session session) {
+                      return session.load("org.example.MyEntity", "id");
+                  }
+              }
+              """,
             """
-            import org.hibernate.Session;
-            import org.hibernate.annotations.Cascade;
-            import org.hibernate.annotations.CascadeType;
+              import org.hibernate.Session;
+              import org.hibernate.annotations.Cascade;
+              import org.hibernate.annotations.CascadeType;
 
-            class MyEntity {
-                @Cascade(CascadeType.REMOVE)
-                Object deleteRelated;
+              class MyEntity {
+                  @Cascade(CascadeType.REMOVE)
+                  Object deleteRelated;
 
-                Object load(Session session) {
-                    return session.getReference(String.class, "id");
-                }
+                  Object load(Session session) {
+                      return session.getReference(String.class, "id");
+                  }
 
-                Object loadByName(Session session) {
-                    return session.getReference("org.example.MyEntity", "id");
-                }
-            }
-            """
+                  Object loadByName(Session session) {
+                      return session.getReference("org.example.MyEntity", "id");
+                  }
+              }
+              """
           )
         );
     }

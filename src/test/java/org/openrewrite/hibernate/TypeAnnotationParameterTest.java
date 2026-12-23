@@ -509,22 +509,22 @@ class TypeAnnotationParameterTest implements RewriteTest {
     void emptyBasicTypeParameters() {
         rewriteRun(java(
           """
-          import org.hibernate.annotations.Type;
+            import org.hibernate.annotations.Type;
 
-          class Example {
-              @Type(type = "uuid-char", parameters = {})
-              java.util.UUID value;
-          }
-          """,
+            class Example {
+                @Type(type = "uuid-char", parameters = {})
+                java.util.UUID value;
+            }
+            """,
           """
-          import org.hibernate.annotations.JdbcTypeCode;
-          import org.hibernate.type.SqlTypes;
+            import org.hibernate.annotations.JdbcTypeCode;
+            import org.hibernate.type.SqlTypes;
 
-          class Example {
-              @JdbcTypeCode(SqlTypes.CHAR)
-              java.util.UUID value;
-          }
-          """));
+            class Example {
+                @JdbcTypeCode(SqlTypes.CHAR)
+                java.util.UUID value;
+            }
+            """));
     }
 
     @Test
@@ -534,23 +534,23 @@ class TypeAnnotationParameterTest implements RewriteTest {
             .dependsOn("package com.example; public abstract class CustomType implements org.hibernate.usertype.UserType {}")),
           java(
             """
-            import com.example.CustomType;
-            import org.hibernate.annotations.Type;
+              import com.example.CustomType;
+              import org.hibernate.annotations.Type;
 
-            class Example {
-                @Type(type = "CustomType", parameters = {})
-                Object value;
-            }
-            """,
+              class Example {
+                  @Type(type = "CustomType", parameters = {})
+                  Object value;
+              }
+              """,
             """
-            import com.example.CustomType;
-            import org.hibernate.annotations.Type;
+              import com.example.CustomType;
+              import org.hibernate.annotations.Type;
 
-            class Example {
-                @Type(value = CustomType.class, parameters = {})
-                Object value;
-            }
-            """
+              class Example {
+                  @Type(value = CustomType.class, parameters = {})
+                  Object value;
+              }
+              """
           )
         );
     }
@@ -562,25 +562,25 @@ class TypeAnnotationParameterTest implements RewriteTest {
             .dependsOn("package com.example; public abstract class CustomType implements org.hibernate.usertype.UserType {}")),
           java(
             """
-            import com.example.CustomType;
-            import org.hibernate.annotations.Type;
-            import org.hibernate.annotations.TypeDef;
+              import com.example.CustomType;
+              import org.hibernate.annotations.Type;
+              import org.hibernate.annotations.TypeDef;
 
-            @TypeDef(name = "uuid-char", typeClass = CustomType.class)
-            class Example {
-                @Type(type = "uuid-char", parameters = {})
-                java.util.UUID value;
-            }
-            """,
+              @TypeDef(name = "uuid-char", typeClass = CustomType.class)
+              class Example {
+                  @Type(type = "uuid-char", parameters = {})
+                  java.util.UUID value;
+              }
+              """,
             """
-            import com.example.CustomType;
-            import org.hibernate.annotations.Type;
+              import com.example.CustomType;
+              import org.hibernate.annotations.Type;
 
-            class Example {
-                @Type(value = CustomType.class, parameters = {})
-                java.util.UUID value;
-            }
-            """
+              class Example {
+                  @Type(value = CustomType.class, parameters = {})
+                  java.util.UUID value;
+              }
+              """
           )
         );
     }
@@ -591,28 +591,28 @@ class TypeAnnotationParameterTest implements RewriteTest {
           spec -> spec.recipes(new MigrateBooleanMappings(), new TypeAnnotationParameter()),
           java(
             """
-            import org.hibernate.annotations.Type;
+              import org.hibernate.annotations.Type;
 
-            class Example {
-                @Type(type = "yes_no")
-                boolean enabled;
-                @Type(type = "uuid-char")
-                java.util.UUID id;
-            }
-            """,
+              class Example {
+                  @Type(type = "yes_no")
+                  boolean enabled;
+                  @Type(type = "uuid-char")
+                  java.util.UUID id;
+              }
+              """,
             """
-            import jakarta.persistence.Convert;
-            import org.hibernate.annotations.JdbcTypeCode;
-            import org.hibernate.type.SqlTypes;
-            import org.hibernate.type.YesNoConverter;
+              import jakarta.persistence.Convert;
+              import org.hibernate.annotations.JdbcTypeCode;
+              import org.hibernate.type.SqlTypes;
+              import org.hibernate.type.YesNoConverter;
 
-            class Example {
-                @Convert(converter = YesNoConverter.class)
-                boolean enabled;
-                @JdbcTypeCode(SqlTypes.CHAR)
-                java.util.UUID id;
-            }
-            """
+              class Example {
+                  @Convert(converter = YesNoConverter.class)
+                  boolean enabled;
+                  @JdbcTypeCode(SqlTypes.CHAR)
+                  java.util.UUID id;
+              }
+              """
           )
         );
     }
@@ -622,29 +622,29 @@ class TypeAnnotationParameterTest implements RewriteTest {
     void defaultPackageUserTypeClass() {
         rewriteRun(java(
           """
-          import org.hibernate.annotations.Type;
-          import org.hibernate.usertype.UserType;
+            import org.hibernate.annotations.Type;
+            import org.hibernate.usertype.UserType;
 
-          class Example {
-              @Type(type = "CustomType")
-              Object value;
-          }
+            class Example {
+                @Type(type = "CustomType")
+                Object value;
+            }
 
-          abstract class CustomType implements UserType {
-          }
-          """,
+            abstract class CustomType implements UserType {
+            }
+            """,
           """
-          import org.hibernate.annotations.Type;
-          import org.hibernate.usertype.UserType;
+            import org.hibernate.annotations.Type;
+            import org.hibernate.usertype.UserType;
 
-          class Example {
-              @Type(CustomType.class)
-              Object value;
-          }
+            class Example {
+                @Type(CustomType.class)
+                Object value;
+            }
 
-          abstract class CustomType implements UserType {
-          }
-          """));
+            abstract class CustomType implements UserType {
+            }
+            """));
     }
 
     @Test
@@ -654,24 +654,24 @@ class TypeAnnotationParameterTest implements RewriteTest {
             .dependsOn("package com.example; public abstract class CustomType implements org.hibernate.usertype.UserType {}")),
           java(
             """
-            import org.hibernate.annotations.Type;
-            import org.hibernate.annotations.TypeDef;
+              import org.hibernate.annotations.Type;
+              import org.hibernate.annotations.TypeDef;
 
-            @TypeDef(name = "uuid-char", typeClass = com.example.CustomType.class)
-            class Example {
-                @Type(type = "uuid-char", parameters = {})
-                Object value;
-            }
-            """,
+              @TypeDef(name = "uuid-char", typeClass = com.example.CustomType.class)
+              class Example {
+                  @Type(type = "uuid-char", parameters = {})
+                  Object value;
+              }
+              """,
             """
-            import com.example.CustomType;
-            import org.hibernate.annotations.Type;
+              import com.example.CustomType;
+              import org.hibernate.annotations.Type;
 
-            class Example {
-                @Type(value = CustomType.class, parameters = {})
-                Object value;
-            }
-            """,
+              class Example {
+                  @Type(value = CustomType.class, parameters = {})
+                  Object value;
+              }
+              """,
             spec -> spec.mapBeforeRecipe(cu -> (J.CompilationUnit) new JavaIsoVisitor<ExecutionContext>() {
                 @Override
                 public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
@@ -701,24 +701,24 @@ class TypeAnnotationParameterTest implements RewriteTest {
             .dependsOn("package com.example; public abstract class CustomType implements org.hibernate.usertype.UserType {}")),
           java(
             """
-            import org.hibernate.annotations.Type;
-            import org.hibernate.annotations.TypeDef;
+              import org.hibernate.annotations.Type;
+              import org.hibernate.annotations.TypeDef;
 
-            @TypeDef(name = "uuid-char", typeClass = com.example./* comment */CustomType.class)
-            class Example {
-                @Type(type = "uuid-char", parameters = {})
-                Object value;
-            }
-            """,
+              @TypeDef(name = "uuid-char", typeClass = com.example./* comment */CustomType.class)
+              class Example {
+                  @Type(type = "uuid-char", parameters = {})
+                  Object value;
+              }
+              """,
             """
-            import com.example.CustomType;
-            import org.hibernate.annotations.Type;
+              import com.example.CustomType;
+              import org.hibernate.annotations.Type;
 
-            class Example {
-                @Type(value = CustomType.class, parameters = {})
-                Object value;
-            }
-            """,
+              class Example {
+                  @Type(value = CustomType.class, parameters = {})
+                  Object value;
+              }
+              """,
             spec -> spec.mapBeforeRecipe(cu -> (J.CompilationUnit) new JavaIsoVisitor<ExecutionContext>() {
                 @Override
                 public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
@@ -748,24 +748,24 @@ class TypeAnnotationParameterTest implements RewriteTest {
             .dependsOn("package com.example; public abstract class CustomType implements org.hibernate.usertype.UserType {}")),
           java(
             """
-            import org.hibernate.annotations.Parameter;
-            import org.hibernate.annotations.Type;
+              import org.hibernate.annotations.Parameter;
+              import org.hibernate.annotations.Type;
 
-            class Example {
-                @Type(type = "com.example.CustomType", parameters = @Parameter(name = "format", value = "timestamp"))
-                Object value;
-            }
-            """,
+              class Example {
+                  @Type(type = "com.example.CustomType", parameters = @Parameter(name = "format", value = "timestamp"))
+                  Object value;
+              }
+              """,
             """
-            import com.example.CustomType;
-            import org.hibernate.annotations.Parameter;
-            import org.hibernate.annotations.Type;
+              import com.example.CustomType;
+              import org.hibernate.annotations.Parameter;
+              import org.hibernate.annotations.Type;
 
-            class Example {
-                @Type(value = CustomType.class, parameters = @Parameter(name = "format", value = "timestamp"))
-                Object value;
-            }
-            """
+              class Example {
+                  @Type(value = CustomType.class, parameters = @Parameter(name = "format", value = "timestamp"))
+                  Object value;
+              }
+              """
           )
         );
     }
@@ -813,14 +813,14 @@ class TypeAnnotationParameterTest implements RewriteTest {
         void basicTypeParametersArePreserved() {
             rewriteRun(java(
               """
-              import org.hibernate.annotations.Parameter;
-              import org.hibernate.annotations.Type;
+                import org.hibernate.annotations.Parameter;
+                import org.hibernate.annotations.Type;
 
-              class Example {
-                  @Type(type = "uuid-char", parameters = @Parameter(name = "custom", value = "true"))
-                  java.util.UUID value;
-              }
-              """));
+                class Example {
+                    @Type(type = "uuid-char", parameters = @Parameter(name = "custom", value = "true"))
+                    java.util.UUID value;
+                }
+                """));
         }
 
         @Test
@@ -830,15 +830,15 @@ class TypeAnnotationParameterTest implements RewriteTest {
                 "hibernate-core-5+", "hibernate-core-6+")),
               java(
                 """
-                import org.hibernate.annotations.JdbcTypeCode;
-                import org.hibernate.annotations.Type;
+                  import org.hibernate.annotations.JdbcTypeCode;
+                  import org.hibernate.annotations.Type;
 
-                class Example {
-                    @JdbcTypeCode(java.sql.Types.VARCHAR)
-                    @Type(type = "uuid-char")
-                    java.util.UUID value;
-                }
-                """
+                  class Example {
+                      @JdbcTypeCode(java.sql.Types.VARCHAR)
+                      @Type(type = "uuid-char")
+                      java.util.UUID value;
+                  }
+                  """
               )
             );
         }
