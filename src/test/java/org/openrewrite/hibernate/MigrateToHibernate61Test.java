@@ -87,12 +87,12 @@ class MigrateToHibernate61Test implements RewriteTest {
             srcMainJava(
               java("""
                 import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
-                
+
                 public class TestApplication {
                 }
                 """, """
                 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
-                
+
                 public class TestApplication {
                 }
                 """

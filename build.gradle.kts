@@ -13,12 +13,12 @@ tasks.withType<Test>().configureEach {
 recipeDependencies {
     parserClasspath("jakarta.persistence:jakarta.persistence-api:latest.release")
     parserClasspath("jakarta.validation:jakarta.validation-api:3.1.1")
+    parserClasspath("javax.persistence:javax.persistence-api:2.2")
     parserClasspath("org.hibernate:hibernate-core:5.6.15.Final")
     parserClasspath("org.hibernate.orm:hibernate-core:6.5.1.Final")
 
     testParserClasspath("org.hibernate:hibernate-core:4.3.11.Final")
     testParserClasspath("org.hibernate:hibernate-entitymanager:4.3.11.Final")
-    testParserClasspath("javax.persistence:javax.persistence-api:2.2")
 }
 
 val rewriteVersion = rewriteRecipe.rewriteVersion.get()
@@ -35,4 +35,6 @@ dependencies {
     testImplementation("org.openrewrite:rewrite-maven")
     testImplementation("org.openrewrite:rewrite-yaml")
     testImplementation("org.openrewrite:rewrite-properties")
+    testImplementation("org.openrewrite.gradle.tooling:model:$rewriteVersion")
+    testRuntimeOnly(gradleApi())
 }
