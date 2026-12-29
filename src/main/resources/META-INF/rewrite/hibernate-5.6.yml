@@ -64,6 +64,8 @@ recipeList:
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.hibernate.service.ServiceRegistryBuilder
       newFullyQualifiedTypeName: org.hibernate.boot.registry.StandardServiceRegistryBuilder
+  - org.openrewrite.hibernate.UseTransactionStatus
+  - org.openrewrite.hibernate.ReplaceConnectionReturnedBySessionClose
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.hibernate.type.StringClobType
       newFullyQualifiedTypeName: org.hibernate.type.MaterializedClobType
@@ -73,6 +75,7 @@ recipeList:
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.hibernate.type.ByteArrayBlobType
       newFullyQualifiedTypeName: org.hibernate.type.WrappedMaterializedBlobType
+  - org.openrewrite.hibernate.MigrateToJasyptHibernate5
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
@@ -106,5 +109,74 @@ recipeList:
       oldArtifactId: hibernate-testing
       newArtifactId: hibernate-testing-jakarta
       newVersion: 5.6.x
+  - org.openrewrite.hibernate.ExcludeHibernateCoreBesideJakarta
   - org.openrewrite.java.migrate.jakarta.JavaxPersistenceToJakartaPersistence
   - org.openrewrite.java.migrate.jakarta.JavaxPersistenceXmlToJakartaPersistenceXml
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.hibernate.ExcludeHibernateCoreBesideJakarta
+displayName: Exclude `hibernate-core` where `hibernate-core-jakarta` is used
+description: >-
+  Hibernate 5.6 only has `-jakarta` variants of some artifacts. The others, such as `hibernate-c3p0`, still depend on
+  `hibernate-core`, which has the same classes as `hibernate-core-jakarta` but is based on `javax.persistence`. This
+  recipe excludes that transitive `hibernate-core` in projects that use `hibernate-core-jakarta`.
+preconditions:
+  - org.openrewrite.java.dependencies.DependencyInsight:
+      groupIdPattern: org.hibernate
+      artifactIdPattern: hibernate-core-jakarta
+recipeList:
+  - org.openrewrite.java.dependencies.ExcludeDependency:
+      groupId: org.hibernate
+      artifactId: hibernate-core
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.hibernate.MigrateToJasyptHibernate5
+displayName: Migrate to `jasypt-hibernate5`
+description: >-
+  Jasypt has a separate artifact and package for each major version of Hibernate. This changes `jasypt-hibernate3` and
+  `jasypt-hibernate4` to `jasypt-hibernate5`, in dependencies, Java code, Spring XML, and Hibernate configuration and
+  mapping files.
+recipeList:
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.jasypt
+      oldArtifactId: jasypt-hibernate3
+      newArtifactId: jasypt-hibernate5
+      newVersion: 1.9.x
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.jasypt
+      oldArtifactId: jasypt-hibernate4
+      newArtifactId: jasypt-hibernate5
+      newVersion: 1.9.x
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: org.jasypt.hibernate3
+      newPackageName: org.jasypt.hibernate5
+      recursive: true
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: org.jasypt.hibernate4
+      newPackageName: org.jasypt.hibernate5
+      recursive: true
+  - org.openrewrite.xml.ChangeTagAttribute:
+      elementName: typedef
+      attributeName: class
+      oldValue: org\.jasypt\.hibernate[34]\.(.+)
+      newValue: org.jasypt.hibernate5.$1
+      regex: true
+  - org.openrewrite.xml.ChangeTagAttribute:
+      elementName: property
+      attributeName: type
+      oldValue: org\.jasypt\.hibernate[34]\.(.+)
+      newValue: org.jasypt.hibernate5.$1
+      regex: true
+  - org.openrewrite.xml.ChangeTagAttribute:
+      elementName: type
+      attributeName: name
+      oldValue: org\.jasypt\.hibernate[34]\.(.+)
+      newValue: org.jasypt.hibernate5.$1
+      regex: true
+  - org.openrewrite.xml.ChangeTagValue:
+      elementName: /hibernate-configuration/session-factory/property
+      oldValue: org\.jasypt\.hibernate[34]\.(.+)
+      newValue: org.jasypt.hibernate5.$1
+      regex: true
