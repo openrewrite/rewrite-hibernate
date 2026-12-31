@@ -160,6 +160,16 @@ recipeList:
   - org.openrewrite.hibernate.ChangeHibernateDialect:
       oldFullyQualifiedTypeName: org.hibernate.dialect.SybaseASE157Dialect
       newFullyQualifiedTypeName: org.hibernate.dialect.SybaseASEDialect
+  # Derby dialects
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.DerbyTenFiveDialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.DerbyDialect
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.DerbyTenSixDialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.DerbyDialect
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.DerbyTenSevenDialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.DerbyDialect
   # CockroachDB dialects
   - org.openrewrite.hibernate.ChangeHibernateDialect:
       oldFullyQualifiedTypeName: org.hibernate.dialect.CockroachDB192Dialect

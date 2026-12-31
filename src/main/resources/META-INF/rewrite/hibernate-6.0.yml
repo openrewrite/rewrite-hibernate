@@ -36,6 +36,7 @@ recipeList:
   - org.openrewrite.java.migrate.jakarta.JavaxPersistenceToJakartaPersistence
   - org.openrewrite.java.migrate.jakarta.JavaxPersistenceXmlToJakartaPersistenceXml
   - org.openrewrite.hibernate.MigrateToHypersistenceUtilsHibernate60
+  - org.openrewrite.hibernate.MigrateRemovedDialectsHibernate60
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
@@ -248,3 +249,33 @@ recipeList:
       oldPackageName: com.vladmihalcea.spring
       newPackageName: io.hypersistence.utils.spring
       recursive: true
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.hibernate.MigrateRemovedDialectsHibernate60
+displayName: Migrate dialects removed in Hibernate 6.0 to their generic equivalents
+description: >-
+  Hibernate 6.0 removed the MySQL storage engine dialects and `Oracle9Dialect`. The MySQL variants map to
+  `MySQLDialect`, which uses InnoDB unless `hibernate.dialect.storage_engine` says otherwise, and the Oracle 9 variants
+  map to `OracleDialect`. Both detect the database version from the JDBC connection.
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.MySQL5InnoDBDialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.MySQLDialect
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.MySQL57InnoDBDialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.MySQLDialect
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.MySQLInnoDBDialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.MySQLDialect
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.MySQLMyISAMDialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.MySQLDialect
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.Oracle9Dialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.OracleDialect
+  - org.openrewrite.hibernate.ChangeHibernateDialect:
+      oldFullyQualifiedTypeName: org.hibernate.dialect.DataDirectOracle9Dialect
+      newFullyQualifiedTypeName: org.hibernate.dialect.OracleDialect
